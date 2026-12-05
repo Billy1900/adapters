@@ -73,6 +73,15 @@ class CorpusTest(unittest.TestCase):
             self.assertFalse(list(env.rglob('checks.yaml')))
             self.assertNotIn('COPY . ', (env / 'Dockerfile').read_text())
 
+    def test_instruction_matches_upstream_codex(self):
+        from de_bench.agents.codex import build_argv
+        adapter = self.adapter()
+        adapter.run()
+        for task in adapter.tasks:
+            expected = build_argv(task.prompt, adapter.api.system_prompt(task),
+                                  'gpt-6-astra', 'medium')[-1]
+            self.assertEqual((self.output / task.id / 'instruction.md').read_text(), expected)
+
     def test_unknown_task_and_existing_destination_rejected(self):
         with self.assertRaises(ValueError): self.adapter(task_ids=['../bad']).run()
         self.assertFalse(self.output.exists())

@@ -1,7 +1,7 @@
 # Validation evidence
 
-This directory records implementation/scoring validation. It contains no agent
-parity results and does not claim that a Modal run was performed.
+This directory records implementation/scoring validation and compact local agent
+parity results. It does not claim that a Modal run was performed.
 Terminal log line endings and trailing whitespace are normalized for Git.
 
 | Gate | Result | Evidence |
@@ -24,7 +24,7 @@ Terminal log line endings and trailing whitespace are normalized for Git.
 | Frozen runtime rebuild | All 331 installed package versions match lock; pip check and DB check pass | `runtime-locked-build.log`, `runtime-locked-probe.txt` |
 | Full runtime tools and dependency graph | Airflow 3.0.3; dbt-core 1.12.7; pip check and DB check pass | `runtime-probe.txt` |
 | Upstream Modal prove | Not run | Requires Modal environment |
-| Agent parity | Not run; user deferred pending team configuration | No fabricated result file |
+| Agent parity | Three rounds × 62 tasks × two sides complete; 186 pair audits and cross-scoring comparisons pass | `parity-results.json`; raw artifact publication pending |
 
 The partial-reversion probe restores original requirements, or original DAGs if
 there is no requirements file. It is not guaranteed to invalidate each solution:

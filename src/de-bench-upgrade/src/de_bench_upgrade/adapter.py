@@ -143,7 +143,10 @@ class DeBenchUpgradeAdapter:
                     dst.addfile(member, src.extractfile(member) if member.isfile() else None)
         extract(self.api.oracle_tar(task), out / 'tests/oracle')
         shutil.copytree(task.dir / 'solution', out / 'solution/overlay')
-        (out / 'instruction.md').write_text(self.api.system_prompt(task).rstrip() + '\n\n' + task.prompt + '\n')
+        # Match the pinned upstream Codex build_argv prompt byte-for-byte.
+        system_prompt = self.api.system_prompt(task)
+        instruction = f'{system_prompt}\n\n---\n\n{task.prompt}' if system_prompt else task.prompt
+        (out / 'instruction.md').write_text(instruction)
         config = dict(task_id=task.id, checks=list(task.checks), protected=list(task.do_not_modify),
                       replay_dags=list(task.replay_dags or ()), add_excludes=self.excludes)
         dump(out / 'tests/config.json', config)

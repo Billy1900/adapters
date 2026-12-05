@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "de-bench-upgrade",
+    "agent": "codex@0.163.0",
+    "model": "gpt-6-astra",
+    "date": "2026-12-05",
+    "adapted_benchmark_size": 62,
+    "parity_benchmark_size": 62,
+    "number_of_runs": 3,
+    "notes": "Local Docker on both sides; medium reasoning; ChatGPT subscription (USD cost unavailable). Harbor 88861296dea0a2271f063ccf2fb219b94c2fe284; upstream 5dcfc2b81b13dcf58cff49e192e97f1ae05f8dbc. Full corpus, 3 rounds; sanity excluded. Model alias, not immutable backend revision. See parity-plan.md for symmetric instruction pin and archived paired retry. Original-runner adaptation lives in this adapter fork, not a separate upstream fork. Raw artifact publication, dataset registration, and reviewer acceptance remain pending. Rates use [0,1] units.",
+    "original_parity_repo": "https://github.com/Billy1900/adapters/tree/codex/de-bench-upgrade/src/de-bench-upgrade/scripts",
+    "adapter_pr": [
+      "https://github.com/harbor-framework/adapters/pull/135"
+    ],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "de-bench upgrade-v2",
+        "metric": "pass@1",
+        "original": "0.66129032 ± 0.00931210",
+        "harbor": "0.66129032 ± 0.00000000",
+        "original_runs": [
+          0.6774193548387096,
+          0.6612903225806451,
+          0.6451612903225806
+        ],
+        "harbor_runs": [
+          0.6612903225806451,
+          0.6612903225806451,
+          0.6612903225806451
+        ]
+      }
+    ]
+  }
+]

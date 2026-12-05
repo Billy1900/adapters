@@ -3,8 +3,9 @@
 ## Overview
 
 Adapts the 62 upgrade-v2 tasks from Astronomer's de-bench at commit
-`5dcfc2b81b13dcf58cff49e192e97f1ae05f8dbc`. This is an implementation and oracle
-validation milestone, **not a parity-validated or published dataset**.
+`5dcfc2b81b13dcf58cff49e192e97f1ae05f8dbc`. Three full-corpus local Docker parity rounds are complete and satisfy the
+run-range overlap criterion. **Artifact publication, dataset registration and
+reviewer acceptance remain pending.**
 
 The final locked full-runtime Harbor oracle passes **62/62 tasks with zero
 exceptions**. All oracle check outcomes match the original scoring body run in
@@ -72,8 +73,8 @@ harbor run -p datasets/de-bench-upgrade -a oracle
 harbor run -c src/de-bench-upgrade/run_de-bench-upgrade.yaml
 ```
 
-Only oracle runs have been authorized so far. Do not treat scoring-smoke results
-as evidence about agent performance in the upstream tool environment.
+Agent parity uses the locked full runtime on both sides. Do not treat
+scoring-smoke results as evidence about agent performance in that environment.
 
 ## Usage: Create Task Directories
 
@@ -110,18 +111,35 @@ sample. The current parity plan uses all 62 tasks via `--split full`.
 
 ## Comparison with Original Benchmark (Parity)
 
-**Agent parity has not run.** No `parity_experiment.json` is supplied because no
-agent/model experiment results exist. The [proposed parity plan](parity-plan.md)
-now targets all 62 tasks, three runs per side, using Codex with an OpenAI model
-(preferably GPT-6 Astra) through the contributor's own access. The earlier
-reviewer-guided 10-task / $50 gateway proposal was budget-constrained. The revised
-plan requires identical pinned agent/model settings on both sides and
-authentication, resource and environment preflight; reviewer approval of the
-revision is not claimed.
+**Three full-corpus paired runs are complete**, using Codex 0.163.0,
+`gpt-6-astra`, medium reasoning and ChatGPT subscription access on both sides.
+Original passes: **42, 41, 40 / 62**. Harbor passes: **41, 41, 41 / 62**.
+All 186 paired prompt/context audits and 186 cross-scoring comparisons pass.
+The eight outcome disagreements concern different independently generated
+submissions; the same submissions receive identical check verdicts from both scorers.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| Codex (version pending preflight) | OpenAI; Astra preferred, not frozen | pass@1 | 3 per side planned; not run | 62 planned | Not measured | Not measured |
+| codex@0.163.0 | gpt-6-astra (medium) | pass@1, fraction | 3 per side | 62 (100%) | 0.66129032 ± 0.00931210 | 0.66129032 ± 0.00000000 |
+
+See [machine-readable results](parity_experiment.json),
+[per-task results and artifact hashes](validation/parity-results.json), and
+[execution/recovery plan](parity-plan.md). Five paired sanity tasks are separate
+(original 2/5, Harbor 3/5) and excluded from the three formal scores.
+
+The [adapter PR](https://github.com/harbor-framework/adapters/pull/135) contains
+both the adapter and [original-runner transport adaptation](scripts/parity_original_container.py).
+There is no separate published upstream-runner fork. Hugging Face parity artifacts
+and dataset registration PRs are still pending; the raw local experiment directory
+is not part of this source commit. The revised Astra configuration was selected by
+the contributor; reviewer approval of the revised plan is not claimed.
+
+From the repository root, use the recorded Harbor environment and commands in
+[parity-plan.md](parity-plan.md): `run_local_parity.py prepare`, `oracle`, `sanity`,
+then `run_full_local_parity.py`. The latter runs rounds in order with offline
+cross-scoring between rounds. `--resume` validates existing paired results before
+reuse and refuses partial attempts. The original and Harbor sides share the
+locked image, 2 CPU / 4 GiB limits, task timeouts and workspace context.
 
 Reproduce local scoring comparisons (no model calls and no Modal):
 
@@ -151,10 +169,9 @@ de-bench prove --world upgrade-v2 --tasks \
   task-upgrade-v2-cosme01 task-upgrade-v2-dgfh01
 ```
 
-That Modal command has **not** been run in this implementation milestone. Local
-scorer equality does not establish cloud harness or agent parity. Full parity
-must follow the repository's paired sanity → one run per side → three runs per
-side sequence, after the team approves configurations and resources.
+That Modal command has **not** been run. The completed agent experiment follows
+paired sanity → one full paired round → rounds two and three, using local Docker
+on both sides. It does not establish equivalence with the Modal platform.
 
 ## Notes & Caveats
 
@@ -171,22 +188,28 @@ side sequence, after the team approves configurations and resources.
   plus Airflow DB initialization to succeed.
 - This is an explicit runtime adaptation, not proof of identity with the cached
   Modal image. Snowpark and OpenTelemetry components changed within their
-  compatible requirement ranges. Apply the same package lock on both sides
-  before agent parity; `/opt/runtime-packages.txt` records the installed set.
+  compatible requirement ranges. The experiment applies the same package lock on both sides; `/opt/runtime-packages.txt` records the installed set.
 - The generated instruction concatenates the original world system prompt and
-  ticket. Their text is retained, but Harbor and upstream assign different message
-  roles by default. Message-role placement and agent startup flags must be aligned
-  before parity. Upstream Codex also inserts a `---` separator, and its model
-  resolver can silently map an unfamiliar model ID to a default; see
-  `validation/README.md`. No claim of prompt-level equivalence is made yet.
+  ticket using upstream Codex's exact separator and whitespace. A regression test
+  compares all 62 instructions with the pinned upstream `build_argv` function.
+  Agent startup flags and effective context must still match during execution.
+  The local parity controller bypasses the upstream model resolver's legacy
+  fallback and explicitly selects the same OpenAI model on both sides.
 - No live Airflow service is started, matching the current upstream system prompt.
   `boot_airflow` defaults true in the parser but does not start a service in the
   current trial implementation. All 62 tasks disable `live_env`.
 - The runtime uses an official Python Debian image rather than a Modal image and
-  installs verifier dependencies in a separate Python environment. Compare its
-  package/tool manifest with Modal before agent experiments.
-- Agent CLI installation/version/settings are not selected automatically. Upstream
-  pins Codex 0.146.1 and Claude Code 2.1.224; the team must choose the parity config.
+  installs verifier dependencies in a separate Python environment. The experiment compares the local original runner with Harbor, not Modal.
+- Upstream pins Codex 0.146.1; this experiment symmetrically uses 0.163.0.
+  Harbor is pinned to `88861296dea0a2271f063ccf2fb219b94c2fe284`.
+- One original attempt received different model-supplied base instructions. Both
+  sides of that pair were archived and rerun with the same pinned instruction
+  file. Earlier byte-matched pairs were retained; the custom-file loader removes
+  one terminal newline. See the revision ledger in `parity-plan.md`. The floating
+  model alias does not establish immutable backend weights.
+- ChatGPT subscription usage was recorded; no attributable USD charge is exposed,
+  so cost is unknown rather than zero. Local runtime lacks the upstream `af` CLI
+  on both sides. These limitations require reviewer consideration.
 - No task checks, thresholds, prompts, or reference fixes were rewritten. No tasks
   are excluded from the pinned corpus. Updating the upstream pin requires a new
   inventory and validation, rather than silently accepting a newer tree.

@@ -1,6 +1,6 @@
 ## Parity plan
 
-The contributor has selected **full-corpus parity: all 62 tasks, three independent runs per side**, using **Codex with an OpenAI model, preferably GPT-6 Astra**. The earlier reviewer discussion proposed DeepSeek Flash v4.1 through the 2077 gateway, 10 tasks and a $50 API allocation because of budget constraints. That allocation is background for the earlier subset proposal, not a technical limit on task coverage. This revision uses the contributor's own Codex access where supported; it does not claim reviewer approval of the revised configuration or completed model runs.
+The contributor has selected **full-corpus parity: all 62 tasks, three independent runs per side**, using **Codex with an OpenAI model, preferably GPT-6 Astra**. The earlier reviewer discussion proposed DeepSeek Flash v4.1 through the 2077 gateway, 10 tasks and a $50 API allocation because of budget constraints. That allocation is background for the earlier subset proposal, not a technical limit on task coverage. This revision uses the contributor's own Codex access where supported; it does not claim reviewer approval of the revised configuration or completed formal parity results.
 
 The purpose is to check whether the Harbor adaptation preserves evaluation behavior under matched conditions, not to reproduce published scores from a different model.
 
@@ -34,7 +34,7 @@ Use these five fixed tasks for the paired sanity phase only; they do not replace
 2. Fix the upstream model resolver's fallback behavior for this experiment: an unrecognized model must not silently become a default model. Preserve the benchmark prompts and scorer; keep any runner/provider changes reproducible in the original-side parity fork.
 3. Align prompt text, message-role placement and separators; agent tools, permissions, working directory, reasoning settings, token/turn limits where supported and task timeouts. Use upstream task limits on both sides unless a symmetric change is documented before runs. Publish the effective settings rather than assuming defaults match.
 4. Use the full `upstream-runtime` environment, not `scoring-smoke`. Apply the same 331-package runtime lock on both sides and compare installed packages/tools. The existing Docker oracle results do not establish identity with the cached Modal image.
-5. Verify access to the original Modal harness and its compute allowance, run upstream `prove` on all 62 tasks, and check both sides' oracles in the final aligned environments. Modal compute is separate from the API quota. If Modal is unavailable, explicitly revise the plan and its scope before substituting a local original-runner experiment; do not label local scorer tests as Modal parity.
+5. Both sides use local Docker, explicitly selected by the contributor. Run the pinned original `_run_trial` and `_score_trial` function bodies through the local transport and Harbor through its standard Docker harness. Use the same locked runtime image and 2 CPU / 4 GiB limits on both sides. Validate all 62 oracles on both sides first. This tests parity under a symmetric runtime adaptation; it does not validate the original Modal platform or cached image.
 6. Start each task, repetition and side in a fresh agent session and workspace. Do not inherit this planning chat, prior solutions, personal instructions, memories, or unrelated plugins/tools. Keep oracle files and verifier-only materials inaccessible to the solving agent; expose only the benchmark-authorized inputs. Record effective instructions and tools on both sides.
 7. Store credentials only in runtime secret/environment configuration. Exclude credentials and authorization headers from PR content, tracked files and uploaded artifacts.
 
@@ -59,4 +59,126 @@ Keep genuine agent failures in the scores. Record infrastructure failures separa
 - If ranges do not overlap, inspect per-task asymmetries and trajectories and diagnose configuration/environment differences before rerunning. Do not alter checks, select easier tasks or discard genuine failures to obtain a match.
 - Update the README parity table, metadata, reproducible commands and actual costs; upload sanitized oracle/parity artifacts and link the result PR. Complete dataset registration as a separate remaining acceptance step.
 
-**Current status:** full-corpus scope is selected by the contributor; model/authentication compatibility, resource accounting and final aligned runner configuration still require preflight. The revised model choice is not represented as reviewer-approved. Existing 62/62 oracle passes and 248/248 scoring comparisons remain implementation evidence, not agent parity results.
+**Current status:** all three full-corpus rounds and cross-scoring checkpoints are complete.
+Original passes are 42/62, 41/62, 40/62; Harbor passes are 41/62 in every round.
+Run-score ranges overlap. All 186 formal pairs were revalidated from native
+sessions and scored results before submission. See `parity_experiment.json` and
+`validation/parity-results.json`. Raw artifact publication, dataset registration
+and reviewer acceptance remain pending.
+
+### Local execution revision
+
+Preflight selected Codex 0.163.0 (including its companion code-mode host),
+`gpt-6-astra`, medium reasoning, and the contributor's ChatGPT authentication.
+The container connectivity probe's native turn context confirms the requested
+model and effort. Harbor is pinned to upstream commit
+`88861296dea0a2271f063ccf2fb219b94c2fe284`.
+
+`scripts/run_local_parity.py` implements explicit `prepare`, `oracle`, `sanity`,
+`round-1`, `round-2`, and `round-3` phases. Outputs live under the ignored
+repository directory `parity-experiments/de-bench-astra/`. `manifest.json` records
+all 62 task IDs, generated-file hashes, runtime image ID and source revisions.
+The original-side controller extracts the exact pinned function bodies, removes
+only Modal decorators, and substitutes the transport plus explicit Codex
+provider/version configuration. It bypasses the legacy model resolver, uses the
+same unified-exec feature as Harbor, and discards obsolete gateway cost estimates.
+Scoring executes separately without credentials or network access.
+
+The adapter now emits the exact prompt constructed by upstream Codex, including
+its separator and whitespace; an upstream-function comparison tests every task.
+Actual model trial results remain separate from this execution configuration.
+
+Execution commands (from the repository root, after installing the recorded Harbor
+revision in `tmp/de-bench-parity/harbor-venv`):
+
+```bash
+tmp/de-bench-parity/harbor-venv/bin/python src/de-bench-upgrade/scripts/run_local_parity.py prepare
+tmp/de-bench-parity/harbor-venv/bin/python src/de-bench-upgrade/scripts/run_local_parity.py oracle
+tmp/de-bench-parity/harbor-venv/bin/python src/de-bench-upgrade/scripts/run_local_parity.py sanity
+# Inspect paired trajectories, actual model/effort, resources and failures first.
+tmp/de-bench-parity/harbor-venv/bin/python src/de-bench-upgrade/scripts/run_local_parity.py round-1
+# Inspect round 1 before expanding repetitions.
+tmp/de-bench-parity/harbor-venv/bin/python src/de-bench-upgrade/scripts/run_local_parity.py round-2
+tmp/de-bench-parity/harbor-venv/bin/python src/de-bench-upgrade/scripts/run_local_parity.py round-3
+```
+
+The controller refuses to overwrite attempts or regenerate inputs after execution
+has started. A failed launch remains evidence and requires an explicitly recorded
+retry rather than rerunning the same output directory. It checks generated-file
+hashes and the frozen image ID before each phase, and verifies actual Codex version,
+model and reasoning effort from native session traces. At 90% usage in either
+reported subscription window, it stops before launching another model trial.
+Opaque provider credit units are recorded as returned and are not interpreted as
+US dollars. This is a capacity stop rule, not a guarantee that all 382 executions
+fit within one quota window.
+
+Preflight results for this execution revision: all 62 Harbor oracle tasks pass;
+the original scorer passes all 62 reference submissions and rejects all 62
+baseline submissions. The common runtime lacks the upstream `af` executable;
+this is an explicit shared runtime limitation, not a claim of Modal-image
+identity. Both sides expose the same available Airflow/Python tools. Upstream's
+per-task `PYTHONPATH` extension is passed explicitly to the Harbor agent; the
+original provider hook retains the common image/login-shell PATH on both sides.
+
+Harbor 0.28.0 can record a startup warning as `agent_info.version` when
+`CODEX_HOME` does not yet exist during its version probe. Native session metadata
+is authoritative for this experiment: the controller requires `cli_version`
+0.163.0 and `gpt-6-astra` / medium on every captured turn. Raw Harbor metadata is
+preserved, not silently rewritten. The original runner's console still prints
+its legacy gateway price estimate; that estimate is not subscription billing and
+is discarded (`cost_usd: null`) in the original trial result.
+
+Sanity execution completed with original 2/5 and Harbor 3/5. Four task outcomes
+match; `task-upgrade-v2-dgfh01` differs because the original submission retained
+legacy SLA fields while the Harbor submission removed them. All five pairs have
+matching actual prompts, base instructions and execution context. Replaying all
+10 submissions through the opposite scorer reproduces every recorded check
+verdict. These are sanity results, excluded from formal run arrays.
+
+For unattended execution after that inspection, run
+`scripts/run_full_local_parity.py` with the same Harbor Python environment. It
+runs rounds 1–3 in order, with paired execution within each round and a full
+networkless cross-scoring checkpoint between rounds. It stops on configuration,
+quota, infrastructure, or scorer discrepancies; ordinary model failures remain
+in the scores. It records differing independently generated submissions for final
+trajectory review. `pipeline-status.json` reports progress; `formal-summary.json`
+is written only after all three paired rounds finish. Neither file constitutes
+published acceptance. Create `parity-experiments/de-bench-astra/STOP` to stop
+before the next model trial. Frozen execution-code hashes prevent silently
+changing the controller or runner during the experiment.
+
+The shared image build recipe is `scripts/parity-runtime.Dockerfile`; its build
+context contains the matching `codex` and `codex-code-mode-host` executables from
+the pinned 0.163.0 distribution, never authentication files. Its base is the
+previously validated locked full-runtime image, reconstructed from the adapter's
+runtime Dockerfile and package lock. Image IDs, binary hashes, package inventory,
+source snapshots and trial logs are retained in the experiment directory.
+
+
+### Recovery revision v2: pinned base instructions (2026-12-05)
+
+Round 1 stopped after 25 validated pairs because the original session for
+`task-upgrade-v2-9a2fed` received different model-provided base instructions.
+The task prompt and selected runtime context matched; 61 of 62 captured sessions
+used the same base text, with this original attempt the sole exception.
+Both attempts of the affected pair are preserved under
+`revisions/pinned-instructions-v2/excluded-attempts/`, excluded because of
+configuration mismatch, independently of rewards. Both sides are rerun once.
+
+Both runners now use `model_instructions_file` pointing to the same read-only
+file, containing the exact text from the first sanity session. The file hash,
+old/new execution source and revision rationale are archived. Effective text
+must match the pin; provenance metadata is allowed to change from model-supplied
+to custom. Model, effort, benchmark prompts, runtime image and scorers are unchanged.
+The original 25 formal pairs and five sanity pairs were revalidated against the
+pin and retained. This is a disclosed configuration-delivery revision; the model
+alias still cannot prove backend-weight immutability.
+
+Resume with `run_full_local_parity.py --resume` in the recorded Harbor Python
+environment. Existing pairs are reused only after native-session alignment,
+version/model/effort and score validation; partial attempts stop for review.
+Historical quota observations do not replace the latest capacity measurement.
+Round cross-scoring checkpoints remain mandatory. No final results are claimed
+until all three rounds complete.
+
+Loader validation: Codex removes the terminal newline from custom instruction files. The pin check permits exactly that removal; within each pair effective text must still be byte-identical. The recovered pair passed this check and is retained without another retry.

@@ -16,23 +16,25 @@
           "opencode@1.18.14"
         ],
         "adaptable": true,
-        "notes": "Pinned upstream; parity agent/model configuration has not been selected."
+        "notes": "Pinned upstream; local paired experiment uses Codex 0.163.0, gpt-6-astra, medium on both sides."
       }
     ],
     "harbor_adapter": [
       {
         "split": "upgrade-v2",
         "adapted_benchmark_size": 62,
-        "parity_benchmark_size": 0,
-        "parity_sampling_rate": 0,
+        "parity_benchmark_size": 62,
+        "parity_sampling_rate": 1,
         "registry_benchmark_size": 0,
         "added_agents": [
           "None"
         ],
-        "parity_matching_agents": [],
+        "parity_matching_agents": [
+          "codex@0.163.0+gpt-6-astra"
+        ],
         "parity_unmatching_agents": [],
-        "parity_costs": "$0",
-        "notes": "Oracle/scoring validation phase. No agent parity run or registry publication; empty matching lists mean unmeasured."
+        "parity_costs": null,
+        "notes": "Three full local Docker rounds complete; run-score ranges overlap. USD cost unavailable for ChatGPT subscription. Raw artifact publication, dataset registration and reviewer acceptance pending."
       }
     ]
   }
