@@ -63,8 +63,8 @@ Keep genuine agent failures in the scores. Record infrastructure failures separa
 Original passes are 42/62, 41/62, 40/62; Harbor passes are 41/62 in every round.
 Run-score ranges overlap. All 186 formal pairs were revalidated from native
 sessions and scored results before submission. See `parity_experiment.json` and
-`validation/parity-results.json`. Raw artifact publication, dataset registration
-and reviewer acceptance remain pending.
+`validation/parity-results.json`. Dataset registration PR #348 is submitted; raw artifact publication, registry
+publication and reviewer acceptance remain pending.
 
 ### Local execution revision
 

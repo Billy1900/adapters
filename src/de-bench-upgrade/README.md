@@ -4,7 +4,7 @@
 
 Adapts the 62 upgrade-v2 tasks from Astronomer's de-bench at commit
 `5dcfc2b81b13dcf58cff49e192e97f1ae05f8dbc`. Three full-corpus local Docker parity rounds are complete and satisfy the
-run-range overlap criterion. **Artifact publication, dataset registration and
+run-range overlap criterion. **Artifact publication, registry publication and
 reviewer acceptance remain pending.**
 
 The final locked full-runtime Harbor oracle passes **62/62 tasks with zero
@@ -129,8 +129,8 @@ See [machine-readable results](parity_experiment.json),
 
 The [adapter PR](https://github.com/harbor-framework/adapters/pull/135) contains
 both the adapter and [original-runner transport adaptation](scripts/parity_original_container.py).
-There is no separate published upstream-runner fork. Hugging Face parity artifacts
-and dataset registration PRs are still pending; the raw local experiment directory
+There is no separate published upstream-runner fork. The [dataset registration PR](https://github.com/harbor-framework/harbor-datasets/pull/348) is submitted.
+Hugging Face parity artifact publication awaits contributor authentication; the raw local experiment directory
 is not part of this source commit. The revised Astra configuration was selected by
 the contributor; reviewer approval of the revised plan is not claimed.
 

@@ -34,7 +34,7 @@
         ],
         "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "Three full local Docker rounds complete; run-score ranges overlap. USD cost unavailable for ChatGPT subscription. Raw artifact publication, dataset registration and reviewer acceptance pending."
+        "notes": "Three full local Docker rounds complete; run-score ranges overlap. USD cost unavailable for ChatGPT subscription. Dataset registration PR #348 submitted. Raw artifact publication, registry publication and reviewer acceptance pending."
       }
     ]
   }
