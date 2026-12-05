@@ -2361,6 +2361,14 @@
       ]
     }
   ],
-  "artifact_root": "parity-experiments/de-bench-astra (local; publication pending)",
-  "review_scope": "All native session version/model/effort, paired prompt/base/context, scores and cross-scoring reports revalidated; inspected submitted patches for all 8 disagreements. Original round-3 ad4791 final response requests clarification and leaves no edits; retained as a valid failure."
+  "artifact_root": "Archive published via GitHub LFS; original local paths and hashes retained for traceability. See artifact_publication and the archive redaction manifest.",
+  "review_scope": "All native session version/model/effort, paired prompt/base/context, scores and cross-scoring reports revalidated; inspected submitted patches for all 8 disagreements. Original round-3 ad4791 final response requests clarification and leaves no edits; retained as a valid failure.",
+  "artifact_publication": {
+    "artifact_repo": "https://github.com/Billy1900/de-bench-upgrade-parity",
+    "artifact_commit": "7f4397c36e0f84eba6460e32fd297fb6f56a27da",
+    "artifact_url": "https://github.com/Billy1900/de-bench-upgrade-parity/blob/7f4397c36e0f84eba6460e32fd297fb6f56a27da/de-bench-upgrade-parity-complete.tar.gz",
+    "parity_pr": "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/347",
+    "dataset_pr": "https://github.com/harbor-framework/harbor-datasets/pull/348",
+    "sha256": "21a9dcfc68768c8fe61fd2f3000999c95682d40f1c52e40b962c9a9956c3191d"
+  }
 }

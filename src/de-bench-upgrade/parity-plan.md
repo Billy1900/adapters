@@ -63,8 +63,9 @@ Keep genuine agent failures in the scores. Record infrastructure failures separa
 Original passes are 42/62, 41/62, 40/62; Harbor passes are 41/62 in every round.
 Run-score ranges overlap. All 186 formal pairs were revalidated from native
 sessions and scored results before submission. See `parity_experiment.json` and
-`validation/parity-results.json`. Dataset registration PR #348 is submitted; raw artifact publication, registry
-publication and reviewer acceptance remain pending.
+`validation/parity-results.json`. Dataset registration PR #348 is submitted; sanitized experiment artifacts are
+published via GitHub LFS and linked from HF discussion #347. Registry publication
+and reviewer acceptance, including alternate artifact storage, remain pending.
 
 ### Local execution revision
 
@@ -182,3 +183,11 @@ Round cross-scoring checkpoints remain mandatory. No final results are claimed
 until all three rounds complete.
 
 Loader validation: Codex removes the terminal newline from custom instruction files. The pin check permits exactly that removal; within each pair effective text must still be byte-identical. The recovered pair passed this check and is retained without another retry.
+
+### Artifact publication
+
+Complete sanitized evidence: [GitHub LFS archive](https://github.com/Billy1900/de-bench-upgrade-parity/blob/7f4397c36e0f84eba6460e32fd297fb6f56a27da/de-bench-upgrade-parity-complete.tar.gz).
+SHA-256: `21a9dcfc68768c8fe61fd2f3000999c95682d40f1c52e40b962c9a9956c3191d`. The official [HF discussion #347](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/347)
+records that both folder and single-file uploads were rejected because the
+repository has 1,347,979 files, above the 1,000,000 limit. The GitHub archive
+is an alternate publication location, not a claim of HF merge or acceptance.

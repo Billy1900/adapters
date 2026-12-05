@@ -4,7 +4,7 @@
 
 Adapts the 62 upgrade-v2 tasks from Astronomer's de-bench at commit
 `5dcfc2b81b13dcf58cff49e192e97f1ae05f8dbc`. Three full-corpus local Docker parity rounds are complete and satisfy the
-run-range overlap criterion. **Artifact publication, registry publication and
+run-range overlap criterion. **Experiment artifacts are published via GitHub LFS; registry publication and
 reviewer acceptance remain pending.**
 
 The final locked full-runtime Harbor oracle passes **62/62 tasks with zero
@@ -130,7 +130,9 @@ See [machine-readable results](parity_experiment.json),
 The [adapter PR](https://github.com/harbor-framework/adapters/pull/135) contains
 both the adapter and [original-runner transport adaptation](scripts/parity_original_container.py).
 There is no separate published upstream-runner fork. The [dataset registration PR](https://github.com/harbor-framework/harbor-datasets/pull/348) is submitted.
-Hugging Face parity artifact publication awaits contributor authentication; the raw local experiment directory
+The [complete sanitized evidence archive](https://github.com/Billy1900/de-bench-upgrade-parity/blob/7f4397c36e0f84eba6460e32fd297fb6f56a27da/de-bench-upgrade-parity-complete.tar.gz) is published via GitHub LFS.
+[HF discussion #347](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/347) links the alternate location because the official
+repository exceeds its file-count limit; the raw local experiment directory
 is not part of this source commit. The revised Astra configuration was selected by
 the contributor; reviewer approval of the revised plan is not claimed.
 
@@ -174,6 +176,11 @@ paired sanity → one full paired round → rounds two and three, using local Do
 on both sides. It does not establish equivalence with the Modal platform.
 
 ## Notes & Caveats
+
+Artifact SHA-256: `21a9dcfc68768c8fe61fd2f3000999c95682d40f1c52e40b962c9a9956c3191d` (36,563,390 bytes).
+The package includes a redaction manifest; accepting alternate artifact storage
+is a maintainer decision, not implied by structural validation.
+
 
 - `scoring-smoke` omits Airflow, providers, Node and agent tools. It is sufficient
   for this pinned scorer's static checks, but unsuitable for agent parity.

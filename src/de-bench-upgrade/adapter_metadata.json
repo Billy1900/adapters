@@ -34,7 +34,7 @@
         ],
         "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "Three full local Docker rounds complete; run-score ranges overlap. USD cost unavailable for ChatGPT subscription. Dataset registration PR #348 submitted. Raw artifact publication, registry publication and reviewer acceptance pending."
+        "notes": "Three full local Docker rounds complete; run-score ranges overlap. USD cost unavailable for ChatGPT subscription. Dataset registration PR #348 submitted. Sanitized artifacts published via GitHub LFS and linked from HF discussion #347; official HF upload is blocked by repository capacity. Maintainer acceptance of alternate storage, registry publication and reviewer acceptance pending."
       }
     ]
   }
