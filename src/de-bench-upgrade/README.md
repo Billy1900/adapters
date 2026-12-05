@@ -106,17 +106,22 @@ adapter-owned task directories; unrelated directories are rejected. Use a fresh
 output directory when changing subsets: generation rejects unselected old tasks
 rather than allowing Harbor to run a larger dataset than the selection manifest.
 The `smoke` split is a deterministic engineering sample, not a statistical parity
-sample. `--split parity` will be added when a parity subset is agreed.
+sample. The current parity plan uses all 62 tasks via `--split full`.
 
 ## Comparison with Original Benchmark (Parity)
 
 **Agent parity has not run.** No `parity_experiment.json` is supplied because no
-agent/model experiment results exist. The maintainer has approved the benchmark;
-agent/model/run-count/budget coordination is still pending.
+agent/model experiment results exist. The [proposed parity plan](parity-plan.md)
+now targets all 62 tasks, three runs per side, using Codex with an OpenAI model
+(preferably GPT-6 Astra) through the contributor's own access. The earlier
+reviewer-guided 10-task / $50 gateway proposal was budget-constrained. The revised
+plan requires identical pinned agent/model settings on both sides and
+authentication, resource and environment preflight; reviewer approval of the
+revision is not claimed.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| Pending team selection | Pending | pass@1 | Not run | Pending | Not measured | Not measured |
+| Codex (version pending preflight) | OpenAI; Astra preferred, not frozen | pass@1 | 3 per side planned; not run | 62 planned | Not measured | Not measured |
 
 Reproduce local scoring comparisons (no model calls and no Modal):
 
